@@ -25,9 +25,22 @@ public class AuthService
 
     public async Task<Usuario> ValidarLoginGoogleAsync(string idToken)
     {
-        var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+        // Valida assinatura, expiracao E audiencia (aud): o token so e aceito
+        // se foi emitido para ESTE app. Sem Audience, um id_token legitimo do
+        // Google emitido para outro cliente passaria na validacao.
+        var clientId = _config["GoogleAuth:ClientId"]
+            ?? throw new InvalidOperationException(
+                "GoogleAuth:ClientId nao configurado -- defina no appsettings/variavel de ambiente.");
+
+        var settings = new GoogleJsonWebSignature.ValidationSettings
+        {
+            Audience = new[] { clientId }
+        };
+
+        var payload = await GoogleJsonWebSignature.ValidateAsync(idToken, settings);
 
         if (!payload.Email.EndsWith("@unifesp.br"))
+
         {
             throw new UnauthorizedAccessException("Acesso negado. Utilize seu e-mail @unifesp.br.");
         }
