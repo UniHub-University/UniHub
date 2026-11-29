@@ -44,12 +44,24 @@ builder.Services.AddRateLimiter(opcoes =>
     // Resposta padrao quando o limite estoura.
     opcoes.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    // Politica "sensivel": no maximo 5 requisicoes por 30s por cliente.
-    opcoes.AddFixedWindowLimiter("sensivel", limite =>
+    // Politica "sensivel": 20 requisicoes por 30s POR CLIENTE (particionado
+    // por IP). Como a app roda atras de Cloudflare/Render, o IP real do
+    // cliente chega no header X-Forwarded-For -- por isso lemos ele primeiro,
+    // com fallback para o RemoteIpAddress da conexao.
+    opcoes.AddPolicy("sensivel", contexto =>
     {
-        limite.PermitLimit = 5;
-        limite.Window = TimeSpan.FromSeconds(30);
-        limite.QueueLimit = 0; // sem fila: excedeu, rejeita na hora
+        var ipCliente =
+            contexto.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim()
+            ?? contexto.Connection.RemoteIpAddress?.ToString()
+            ?? "desconhecido";
+
+        return RateLimitPartition.GetFixedWindowLimiter(ipCliente, _ =>
+            new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromSeconds(30),
+                QueueLimit = 0
+            });
     });
 });
 
