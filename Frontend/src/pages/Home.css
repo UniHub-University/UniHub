@@ -233,6 +233,7 @@
 @media (max-width: 760px) {
   .home__banner { grid-template-columns: 1fr; }
   .home__banner-arte { width: min(100%, 340px); min-height: 400px; justify-self: center; margin-top: 14px; }
+  .home__banner-selo { display: none; }
 }
 @media (max-width: 380px) {
   .home__banner-cartao { width: 160px; padding: 18px; }

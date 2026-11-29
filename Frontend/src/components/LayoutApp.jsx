@@ -30,6 +30,9 @@ function Navegacao() {
     </NavLink>
     <nav id="navegacao-principal" className={`layout__nav ${aberto ? 'layout__nav--aberta' : ''}`} aria-label="Navegação principal">
       {LINKS_NAV.filter(({ para }) => para !== '/perfil' && para !== '/produtos').map(({ para, rotulo }) => <NavLink key={para} to={para} className={classe} onClick={fechar}>{rotulo}</NavLink>)}
+      <button type="button" className="layout__sair-menu" onClick={() => { fechar(); logout(); navigate('/', { replace: true }); }}>
+        Sair
+      </button>
     </nav>
     <div className="layout__usuario">
       {ehVendedor && (
