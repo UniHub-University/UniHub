@@ -147,8 +147,12 @@ export default function MinhasCorrespondencias() {
                     <dd>{formatarData(c.aceitaEm)}</dd>
                   </div>
                   <div>
-                    <dt>Identidade revelada</dt>
-                    <dd>{c.identidadeRevelada ? 'Sim' : 'Não'}</dd>
+                    <dt>Solicitante</dt>
+                    <dd>
+                      {c.identidadeRevelada
+                        ? `${c.nomeSolicitante}${c.contatoSolicitante ? ` · ${c.contatoSolicitante}` : ''}`
+                        : 'Identidade não revelada'}
+                    </dd>
                   </div>
                 </dl>
 

@@ -8,7 +8,7 @@
 // dupla vai desenvolver. Visual no padrão de cards de atalho (igual PainelVendedor).
 
 import { Link } from 'react-router-dom';
-import { FaHandHoldingHeart, FaHandsHelping } from 'react-icons/fa';
+import { FaHandHoldingHeart, FaHandsHelping, FaClipboardList } from 'react-icons/fa';
 import './SolidariedadeHub.css';
 
 export default function SolidariedadeHub() {
@@ -23,11 +23,19 @@ export default function SolidariedadeHub() {
       </header>
 
       <nav className="solidariedade-hub__atalhos" aria-label="Áreas da Ação Solidária">
-        <Link className="solidariedade-hub__atalho elevar" to="/solidariedade/solicitar">
+                <Link className="solidariedade-hub__atalho elevar" to="/solidariedade/solicitar">
           <FaHandHoldingHeart aria-hidden="true" size={28} />
           <span>
             <strong>Preciso de apoio</strong>
             <span>Crie uma solicitação e acompanhe o andamento.</span>
+          </span>
+        </Link>
+
+        <Link className="solidariedade-hub__atalho elevar" to="/solidariedade/minhas">
+          <FaClipboardList aria-hidden="true" size={28} />
+          <span>
+            <strong>Minhas solicitações</strong>
+            <span>Acompanhe seus pedidos e veja quem aceitou ajudar.</span>
           </span>
         </Link>
 
