@@ -28,23 +28,23 @@ namespace UniHub.Infrastructure.Repositories
         /// Busca uma página de denúncias para o painel administrativo.
         /// Esta consulta é somente de leitura, por isso não rastreia alterações.
         /// </summary>
-        public async Task<(IReadOnlyList<Denuncia> Denuncias, int Total)> ListarParaAdminAsync(
+                public async Task<(IReadOnlyList<Denuncia> Denuncias, int Total)> ListarParaAdminAsync(
             int page,
-            int pageSize)
+            int pageSize,
+            Guid adminId)
         {
-            // Conta todos os registros antes de aplicar a paginação.
-            var total = await _context.Denuncias
+            // Conflito de interesse: oculta da lista do admin as denúncias em que
+            // ele próprio é o denunciado. A trava real está no endpoint de ação.
+            var query = _context.Denuncias
                 .AsNoTracking()
-                .CountAsync();
+                .Where(d => d.DenunciadoId != adminId);
 
-            // Carrega os usuários e o produto para que o controller possa
-            // montar os nomes resolvidos na resposta.
-            var denuncias = await _context.Denuncias
-                .AsNoTracking()
+            var total = await query.CountAsync();
+
+            var denuncias = await query
                 .Include(d => d.Denunciante)
                 .Include(d => d.Denunciado)
                 .Include(d => d.Produto)
-                // Mais recentes primeiro; o Id desempata datas iguais.
                 .OrderByDescending(d => d.CriadaEm)
                 .ThenBy(d => d.Id)
                 .Skip((page - 1) * pageSize)

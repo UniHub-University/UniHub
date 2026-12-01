@@ -47,9 +47,14 @@ public class DenunciasAdminController : ControllerBase
             });
         }
 
+        // Oculta da lista as denúncias em que o próprio admin é o denunciado
+        // (conflito de interesse). A trava de AÇÃO está no AdminController.
+        var adminId = Guid.Parse(User.FindFirst("sub")?.Value ?? Guid.Empty.ToString());
+
         // O repositório retorna apenas a página solicitada e o total geral.
         var (denuncias, total) =
-            await _denunciaRepository.ListarParaAdminAsync(page, pageSize);
+            await _denunciaRepository.ListarParaAdminAsync(page, pageSize, adminId);
+
 
         // Converte entidades em DTOs. Assim, a resposta não expõe entidades
         // completas nem propriedades de navegação desnecessárias.

@@ -14,9 +14,7 @@ namespace UniHub.Application.Interfaces
 
         /// Retorna a página solicitada e o total de denúncias encontradas.
         /// O total permite montar os metadados da paginação.
-        Task<(IReadOnlyList<Denuncia> Denuncias, int Total)> ListarParaAdminAsync(
-            int page,
-            int pageSize);
+        Task<(IReadOnlyList<Denuncia> Denuncias, int Total)> ListarParaAdminAsync(int page, int pageSize, Guid adminId);
 
         /// Verifica se já existe denúncia em andamento (Aberta ou EmAnalise) do mesmo
         /// denunciante, para o mesmo denunciado e o mesmo produto (ProdutoId comparado

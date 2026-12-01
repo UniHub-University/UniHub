@@ -83,6 +83,13 @@ public class AdminController : ControllerBase
         if (denuncia is null)
             return NotFound(new { mensagem = "Denúncia não encontrada." });
 
+        // Conflito de interesse: um admin não pode moderar uma denúncia em que ele
+        // próprio é o denunciado (senão poderia simplesmente rejeitá-la). Mesmo
+        // padrão da trava de auto-suspensão em SuspenderConta.
+        var adminId = Guid.Parse(User.FindFirst("sub")?.Value ?? Guid.Empty.ToString());
+        if (denuncia.DenunciadoId == adminId)
+            return Forbid();
+
         try
         {
             denuncia.AtualizarStatus(dto.Status);
