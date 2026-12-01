@@ -53,8 +53,10 @@ public class CorrespondenciaController : ControllerBase
     // GET /api/correspondencias/minhas
     // Lista as correspondencias do voluntario logado (as que ele aceitou/estao em
     // andamento, concluidas ou canceladas), para ele acompanhar e concluir.
-    // LGPD: projeta direto para o DTO anonimo (so CodigoPublico/categoria), SEM
-    // .Include(s => s.Solicitacao.Solicitante) -- mesmo padrao de sugestoes.
+    // LGPD: o pseudonimo (CodigoPublico) e o texto do pedido sempre aparecem.
+    // Nome/contato do SOLICITANTE so sao projetados quando IdentidadeRevelada for
+    // true -- ou seja, depois que o proprio solicitante autorizou a revelacao a
+    // este voluntario. Ate la, ambos vem null (mesmo padrao de minhas-do-solicitante).
     [HttpGet("minhas")]
     public async Task<ActionResult<IEnumerable<CorrespondenciaRespostaDto>>> Minhas()
     {
@@ -68,17 +70,21 @@ public class CorrespondenciaController : ControllerBase
             .OrderByDescending(c => c.CreatedAt)
             .Select(c => new CorrespondenciaRespostaDto(
                 c.Id,
-                c.Solicitacao!.CodigoPublico, // so o pseudonimo, nunca o Solicitante
+                c.Solicitacao!.CodigoPublico, // pseudonimo, sempre
                 c.Solicitacao!.Categoria,
                 c.Solicitacao!.Descricao,     // texto do pedido (nao e identidade)
                 c.Status,
                 c.CreatedAt,
                 c.AceitaEm,
-                c.IdentidadeRevelada))
+                c.IdentidadeRevelada,
+                c.IdentidadeRevelada ? c.Solicitacao!.Solicitante!.NomeCompleto : null,
+                c.IdentidadeRevelada ? c.Solicitacao!.Solicitante!.Telefone : null))
             .ToListAsync();
 
         return Ok(minhas);
-     }   
+    }   
+
+
     // GET /api/correspondencias/minhas-do-solicitante
     // Correspondencias das solicitacoes do SOLICITANTE autenticado, para ele
     // acompanhar quem aceitou e, se quiser, revelar a propria identidade.
@@ -149,7 +155,7 @@ public class CorrespondenciaController : ControllerBase
             await _context.SaveChangesAsync();
             await transacao.CommitAsync();
 
-            return Ok(new CorrespondenciaRespostaDto(
+                return Ok(new CorrespondenciaRespostaDto(
                 correspondencia.Id,
                 solicitacao.CodigoPublico,
                 solicitacao.Categoria,
@@ -157,7 +163,9 @@ public class CorrespondenciaController : ControllerBase
                 correspondencia.Status,
                 correspondencia.CreatedAt,
                 correspondencia.AceitaEm,
-                correspondencia.IdentidadeRevelada));
+                correspondencia.IdentidadeRevelada,
+                null,   // nome do solicitante — nunca revelado no momento do aceite
+                null)); // contato — idem
         }
         catch (InvalidOperationException ex)
         {

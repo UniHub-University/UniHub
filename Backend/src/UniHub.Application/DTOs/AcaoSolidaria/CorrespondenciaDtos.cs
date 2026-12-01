@@ -9,9 +9,11 @@ public class AceitarSolicitacaoDto
     public Guid SolicitacaoId { get; set; }
 }
 
-// nao expor nome/telefone do solicitante aqui, só depois que ele autorizar.
 // DescricaoSolicitacao é o texto do pedido (NÃO é identidade) — o voluntário já
 // a vê nas sugestões antes de aceitar; mostrá-la aqui dá contexto, sem vazar nada novo.
+// NomeSolicitante/ContatoSolicitante só vêm preenchidos quando IdentidadeRevelada
+// for true (até lá, null) — o solicitante autorizou a revelação a este voluntário.
+// Mesma regra de privacy-by-design da visão espelhada (MinhaCorrespondenciaDto).
 public record CorrespondenciaRespostaDto(
     Guid Id,
     string CodigoPublicoSolicitacao,
@@ -20,7 +22,10 @@ public record CorrespondenciaRespostaDto(
     StatusCorrespondencia Status,
     DateTime CreatedAt,
     DateTime? AceitaEm,
-    bool IdentidadeRevelada);
+    bool IdentidadeRevelada,
+    string? NomeSolicitante,
+    string? ContatoSolicitante);
+
 
 // Visão do SOLICITANTE sobre uma correspondência das suas solicitações.
 // Mostra o voluntário que aceitou pelo código público (pseudônimo). Nome e
